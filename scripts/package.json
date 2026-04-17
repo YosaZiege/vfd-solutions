@@ -1,0 +1,18 @@
+{
+  "$schema": "https://json.schemastore.org/package.json",
+  "name": "electricians-doc-scripts",
+  "version": "1.0.0",
+  "description": "Admin scripts for VFD Solutions Documentation Platform",
+  "private": true,
+  "scripts": {
+    "e2e:rag": "node e2e-rag-test.js",
+    "verify:db": "node verify-db.js"
+  },
+  "dependencies": {
+    "@supabase/supabase-js": "^2.81.1",
+    "dotenv": "^16.3.1",
+    "openai": "^6.9.0",
+    "pdf-parse": "^2.4.5",
+    "pdfjs-dist": "^5.4.394"
+  }
+}

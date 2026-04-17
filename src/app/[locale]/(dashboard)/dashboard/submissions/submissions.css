@@ -1,0 +1,180 @@
+/* Style for the rich text editor */
+.rich-text-editor {
+  border-radius: 0.375rem;
+  overflow: hidden;
+  background-color: #fff;
+}
+
+.rich-text-editor textarea {
+  min-height: 10rem;
+  font-size: 0.875rem;
+  line-height: 1.5;
+  padding: 0.75rem;
+  width: 100%;
+  outline: none !important;
+  border: none !important;
+  box-shadow: none !important;
+  color: #1f2937; /* text-gray-900 */
+}
+
+.rich-text-editor textarea:focus {
+  outline: none !important;
+  border: none !important;
+  box-shadow: none !important;
+}
+
+.rich-text-editor .button-group {
+  display: flex;
+  padding: 0.5rem;
+  background-color: #f3f4f6; /* bg-gray-100 */
+  border-bottom: 1px solid #e5e7eb; /* border-gray-300 */
+}
+
+.rich-text-editor button {
+  border-radius: 0.25rem;
+  padding: 0.25rem 0.5rem;
+  background-color: #fff;
+  border: 1px solid #e5e7eb; /* border-gray-200 */
+  margin-right: 0.5rem;
+  font-size: 0.875rem;
+  color: #4b5563; /* text-gray-700 */
+}
+
+.rich-text-editor button:hover {
+  background-color: #f9fafb; /* hover:bg-gray-50 */
+}
+
+/* Style for the file input */
+input[type="file"] {
+  width: 100%;
+  padding: 0.5rem 0;
+  font-size: 0.875rem;
+}
+
+input[type="file"]::file-selector-button {
+  border: 0;
+  padding: 0.5rem 1rem;
+  margin-right: 1rem;
+  border-radius: 0.375rem;
+  background-color: #eff6ff;
+  color: #2563eb;
+  font-weight: 600;
+  font-size: 0.875rem;
+  cursor: pointer;
+}
+
+input[type="file"]::file-selector-button:hover {
+  background-color: #dbeafe;
+}
+
+/* Style for success and error notices */
+.success-notice,
+.error-notice {
+  margin-bottom: 1rem;
+  padding: 1rem;
+  border-radius: 0.375rem;
+}
+
+.success-notice {
+  background-color: #f0fdf4;
+  border: 1px solid #bbf7d0;
+  color: #14532d;
+}
+
+.error-notice {
+  background-color: #fef2f2;
+  border: 1px solid #fecaca;
+  color: #7f1d1d;
+}
+
+.notice-icon {
+  height: 1.25rem;
+  width: 1.25rem;
+}
+
+/* Form inputs and labels */
+label {
+  display: block;
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: #374151;
+  margin-bottom: 0.5rem;
+}
+
+input[type="text"],
+textarea,
+select {
+  width: 100%;
+  padding: 0.5rem 0.75rem;
+  border-radius: 0.375rem;
+  border: 1px solid #d1d5db;
+  font-size: 0.875rem;
+  color: #1f2937;
+}
+
+input[type="text"]:focus,
+textarea:focus,
+select:focus {
+  outline: none;
+  border-color: #3b82f6;
+  box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.2);
+}
+
+.error-text {
+  margin-top: 0.25rem;
+  font-size: 0.875rem;
+  color: #dc2626;
+}
+
+/* Buttons */
+.primary-button {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  padding: 0.5rem 1rem;
+  font-size: 0.875rem;
+  font-weight: 500;
+  border-radius: 0.375rem;
+  border: 1px solid transparent;
+  background-color: #2563eb;
+  color: white;
+  cursor: pointer;
+}
+
+.primary-button:hover {
+  background-color: #1d4ed8;
+}
+
+.primary-button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.secondary-button {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  padding: 0.5rem 1rem;
+  font-size: 0.875rem;
+  font-weight: 500;
+  border-radius: 0.375rem;
+  border: 1px solid #d1d5db;
+  background-color: white;
+  color: #374151;
+  cursor: pointer;
+}
+
+.secondary-button:hover {
+  background-color: #f9fafb;
+}
+
+/* Spinner animation */
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.animate-spin {
+  animation: spin 1s linear infinite;
+}

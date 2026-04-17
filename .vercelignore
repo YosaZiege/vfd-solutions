@@ -1,0 +1,5 @@
+# Don't ignore PWA files
+
+!public/sw.js
+!public/manifest.json
+!public/offline.html

@@ -1,0 +1,7 @@
+# https://www.robotstxt.org/robotstxt.html
+User-agent: *
+Allow: /
+Disallow: /api/
+Disallow: /dashboard/admin/
+
+Sitemap: https://ocpvfds.vercel.app/sitemap.xml

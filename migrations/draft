@@ -1,0 +1,4 @@
+remove the user or profile tables
+add the import option from excel to the clients info
+email implementation
+when i remove a client the email still stored in supabaess should be removed(auth(users), profile)

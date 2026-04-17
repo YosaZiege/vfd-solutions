@@ -1,6 +1,8 @@
 import { createClient } from '@supabase/supabase-js';
 import { NextResponse } from 'next/server';
 
+const DEV_MODE = process.env.NEXT_PUBLIC_DEV_MODE === 'true';
+
 // Equipment type
 type EquipmentEntry = {
   name: string;
@@ -25,13 +27,25 @@ function getSupabaseAdmin() {
 }
 
 export async function POST(request: Request) {
+  if (DEV_MODE) {
+    const body = await request.json();
+    const demoId = `demo-${Date.now()}`;
+    return NextResponse.json({
+      success: true,
+      message: 'Client, user account, and equipment created (demo mode)',
+      client: { id: demoId, client_name: body.client_name, user_id: demoId, created_at: new Date().toISOString(), updated_at: new Date().toISOString() },
+      equipment: (body.equipment || []).map((e: any, i: number) => ({ ...e, id: `eq-demo-${i}`, client_id: demoId })),
+      user: { id: demoId, email: body.email, role: 'client' },
+    });
+  }
+
   const supabase = getSupabaseAdmin();
-  
+
   try {
     const body = await request.json();
-    const { 
-      email, 
-      password, 
+    const {
+      email,
+      password,
       client_name,
       site_name,
       entity,

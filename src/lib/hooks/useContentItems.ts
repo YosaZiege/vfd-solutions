@@ -1,5 +1,8 @@
 import useSWR from 'swr';
 import { supabase } from '@/lib/supabase';
+import { MOCK_CONTENT_ITEMS, MOCK_CATEGORIES } from '@/lib/mockData';
+
+const DEV_MODE = process.env.NEXT_PUBLIC_DEV_MODE === 'true';
 
 // Define type for content items
 export interface ContentItem {
@@ -27,52 +30,46 @@ export interface ContentItem {
   };
 }
 
-// Fetcher function for SWR
 const fetcher = async () => {
-  console.log('[useContentItems] Fetching all content items');
-  
   const [contentResult, categoriesResult] = await Promise.all([
-    // Fetch all content items
     supabase
       .from('content_items')
-      .select(`
-        *,
-        profiles:created_by(*)
-      `)
+      .select(`*, profiles:created_by(*)`)
       .order('created_at', { ascending: false }),
-    
-    // Fetch categories
-    supabase
-      .from('categories')
-      .select('*')
+    supabase.from('categories').select('*'),
   ]);
 
-  // Check for errors
   if (contentResult.error) throw contentResult.error;
   if (categoriesResult.error) throw categoriesResult.error;
-  
+
   return {
     contentItems: contentResult.data as ContentItem[] || [],
-    categories: categoriesResult.data || []
+    categories: categoriesResult.data || [],
   };
 };
 
 export function useContentItems() {
   const { data, error, isLoading, mutate } = useSWR(
-    'all-content-items',
+    DEV_MODE ? null : 'all-content-items',
     fetcher,
-    {
-      revalidateOnFocus: false,
-      revalidateIfStale: false,
-      dedupingInterval: 30000, // 30 seconds
-    }
+    { revalidateOnFocus: false, revalidateIfStale: false, dedupingInterval: 30000 }
   );
+
+  if (DEV_MODE) {
+    return {
+      contentItems: MOCK_CONTENT_ITEMS as ContentItem[],
+      categories: MOCK_CATEGORIES,
+      isLoading: false,
+      isError: null,
+      mutate: async () => {},
+    };
+  }
 
   return {
     contentItems: data?.contentItems || [],
     categories: data?.categories || [],
     isLoading,
     isError: error,
-    mutate
+    mutate,
   };
 }

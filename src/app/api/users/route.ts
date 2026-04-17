@@ -1,7 +1,9 @@
 import { createClient } from '@supabase/supabase-js';
 import { NextResponse } from 'next/server';
+import { MOCK_USERS } from '@/lib/mockData';
 
-// Helper function to create Supabase client with admin privileges
+const DEV_MODE = process.env.NEXT_PUBLIC_DEV_MODE === 'true';
+
 function getSupabaseAdmin() {
   return createClient(
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
@@ -10,6 +12,9 @@ function getSupabaseAdmin() {
 }
 
 export async function GET() {
+  if (DEV_MODE) {
+    return NextResponse.json({ users: MOCK_USERS });
+  }
   const supabase = getSupabaseAdmin();
   
   try {
@@ -26,6 +31,9 @@ export async function GET() {
 }
 
 export async function PUT(request: Request) {
+  if (DEV_MODE) {
+    return NextResponse.json({ success: true, message: 'User role updated (demo mode)' });
+  }
   const supabase = getSupabaseAdmin();
   
   try {

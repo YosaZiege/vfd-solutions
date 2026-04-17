@@ -1,10 +1,22 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { ingestDocument } from '@/lib/documentIngestion';
 
 export const runtime = 'nodejs';
-export const maxDuration = 300; // 5 minutes timeout for Vercel
+export const maxDuration = 300;
+
+const DEV_MODE = process.env.NEXT_PUBLIC_DEV_MODE === 'true';
 
 export async function POST(request: NextRequest) {
+  if (DEV_MODE) {
+    await new Promise(r => setTimeout(r, 800));
+    return NextResponse.json({
+      success: true,
+      message: 'Document ingested successfully (demo mode)',
+      result: { chunksCreated: 12, pagesProcessed: 24 },
+    });
+  }
+
+  const { ingestDocument } = await import('@/lib/documentIngestion');
+
   try {
     console.log('[Ingest] API called');
     

@@ -1,7 +1,8 @@
 import { createClient } from '@supabase/supabase-js';
 import { NextResponse } from 'next/server';
 
-// Helper function to create Supabase client with admin privileges
+const DEV_MODE = process.env.NEXT_PUBLIC_DEV_MODE === 'true';
+
 function getSupabaseAdmin() {
   return createClient(
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
@@ -10,6 +11,14 @@ function getSupabaseAdmin() {
 }
 
 export async function POST(request: Request) {
+  if (DEV_MODE) {
+    const { email, full_name, role } = await request.json();
+    return NextResponse.json({
+      success: true,
+      message: 'User created (demo mode)',
+      user: { id: `demo-${Date.now()}`, email, full_name, role: role || 'user' },
+    });
+  }
   const supabase = getSupabaseAdmin();
   
   try {

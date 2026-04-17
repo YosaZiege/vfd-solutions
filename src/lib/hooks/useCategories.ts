@@ -1,13 +1,14 @@
 import useSWR from 'swr';
 import { supabase } from '@/lib/supabase';
 import { Database } from '@/types/supabase';
+import { MOCK_CATEGORIES } from '@/lib/mockData';
 
-// Type definition for category with description field
+const DEV_MODE = process.env.NEXT_PUBLIC_DEV_MODE === 'true';
+
 export type Category = Database['public']['Tables']['categories']['Row'] & {
   description?: string | null;
 };
 
-// Fetcher function for SWR
 const fetchCategories = async (): Promise<Category[]> => {
   const { data, error } = await supabase
     .from('categories')
@@ -15,27 +16,31 @@ const fetchCategories = async (): Promise<Category[]> => {
     .order('type')
     .order('name');
 
-  if (error) {
-    throw new Error(`Error fetching categories: ${error.message}`);
-  }
-
+  if (error) throw new Error(`Error fetching categories: ${error.message}`);
   return data || [];
 };
 
 export function useCategories() {
   const { data, error, isLoading, isValidating, mutate } = useSWR<Category[], Error>(
-    'categories',
+    DEV_MODE ? null : 'categories',
     fetchCategories,
-    {
-      revalidateOnFocus: true,
-      revalidateOnReconnect: true,
-      dedupingInterval: 5000,
-    }
+    { revalidateOnFocus: true, revalidateOnReconnect: true, dedupingInterval: 5000 }
   );
+
+  if (DEV_MODE) {
+    return {
+      categories: MOCK_CATEGORIES as Category[],
+      isLoading: false,
+      isValidating: false,
+      isError: false,
+      errorMessage: undefined,
+      mutate: async () => {},
+    };
+  }
 
   return {
     categories: data,
-    isLoading: isLoading,
+    isLoading,
     isValidating,
     isError: !!error,
     errorMessage: error?.message,

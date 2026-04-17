@@ -1,8 +1,10 @@
 import useSWR from 'swr';
 import { supabase } from '@/lib/supabase';
 import { Database } from '@/types/supabase';
+import { MOCK_USERS } from '@/lib/mockData';
 
-// Type for user profile
+const DEV_MODE = process.env.NEXT_PUBLIC_DEV_MODE === 'true';
+
 export type UserProfile = {
   id: string;
   email: string;
@@ -15,30 +17,46 @@ export type UserProfile = {
   last_sign_in: string | null;
 };
 
-// Fetcher function for users
 const fetchUsers = async (): Promise<UserProfile[]> => {
   const { data, error } = await supabase
     .from('profiles')
     .select('*')
     .order('created_at', { ascending: false });
 
-  if (error) {
-    throw new Error(`Error fetching users: ${error.message}`);
-  }
-
+  if (error) throw new Error(`Error fetching users: ${error.message}`);
   return data || [];
 };
 
-// Hook for fetching users
+const fetchUser = async (userId: string): Promise<UserProfile | null> => {
+  const { data, error } = await supabase
+    .from('profiles')
+    .select('*')
+    .eq('id', userId)
+    .single();
+
+  if (error) {
+    if (error.code === 'PGRST116') return null;
+    throw new Error(`Error fetching user: ${error.message}`);
+  }
+  return data;
+};
+
 export function useUsers(enabled: boolean = true) {
   const { data, error, isLoading, mutate } = useSWR<UserProfile[], Error>(
-    enabled ? 'users' : null,
+    DEV_MODE || !enabled ? null : 'users',
     fetchUsers,
-    {
-      revalidateOnFocus: true,
-      revalidateOnReconnect: true,
-    }
+    { revalidateOnFocus: true, revalidateOnReconnect: true }
   );
+
+  if (DEV_MODE) {
+    return {
+      users: MOCK_USERS as UserProfile[],
+      isLoading: false,
+      isError: false,
+      errorMessage: undefined,
+      mutate: async () => {},
+    };
+  }
 
   return {
     users: data,
@@ -49,34 +67,23 @@ export function useUsers(enabled: boolean = true) {
   };
 }
 
-// Fetcher function for a single user
-const fetchUser = async (userId: string): Promise<UserProfile | null> => {
-  const { data, error } = await supabase
-    .from('profiles')
-    .select('*')
-    .eq('id', userId)
-    .single();
-
-  if (error) {
-    if (error.code === 'PGRST116') { // No rows returned
-      return null;
-    }
-    throw new Error(`Error fetching user: ${error.message}`);
-  }
-
-  return data;
-};
-
-// Hook for fetching a single user
 export function useUser(userId: string | null) {
   const { data, error, isLoading, mutate } = useSWR<UserProfile | null, Error>(
-    userId ? `user-${userId}` : null,
+    DEV_MODE || !userId ? null : `user-${userId}`,
     () => fetchUser(userId!),
-    {
-      revalidateOnFocus: true,
-      revalidateOnReconnect: true,
-    }
+    { revalidateOnFocus: true, revalidateOnReconnect: true }
   );
+
+  if (DEV_MODE) {
+    const user = MOCK_USERS.find(u => u.id === userId) || MOCK_USERS[0];
+    return {
+      user: user as UserProfile,
+      isLoading: false,
+      isError: false,
+      errorMessage: undefined,
+      mutate: async () => {},
+    };
+  }
 
   return {
     user: data,
@@ -87,15 +94,10 @@ export function useUser(userId: string | null) {
   };
 }
 
-// Function to update a user role
 export async function updateUserRole(userId: string, role: 'admin' | 'user') {
-  // Use type assertion to work around Supabase client typing issues
-  const { error } = await (supabase
-    .from('profiles') as any)
+  if (DEV_MODE) return;
+  const { error } = await (supabase.from('profiles') as any)
     .update({ role })
     .eq('id', userId);
-
-  if (error) {
-    throw new Error(`Error updating user role: ${error.message}`);
-  }
+  if (error) throw new Error(`Error updating user role: ${error.message}`);
 }

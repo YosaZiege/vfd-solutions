@@ -1,7 +1,9 @@
 import useSWR from 'swr';
 import { supabase } from '@/lib/supabase';
+import { MOCK_CONTENT_ITEMS } from '@/lib/mockData';
 
-// Define type for content item
+const DEV_MODE = process.env.NEXT_PUBLIC_DEV_MODE === 'true';
+
 export interface ContentItem {
   id: string;
   title: string;
@@ -25,74 +27,47 @@ export interface ContentItem {
     avatar_url: string | null;
     role: string;
   };
-};
+}
 
-// Fetcher function for SWR
 const fetcher = async (id: string) => {
-  console.log(`[useContentItem] Fetching content item with ID: ${id}`);
-  
-  try {
-    // Get content item
-    const { data: contentData, error: contentError } = await supabase
-      .from('content_items')
-      .select(`
-        *,
-        profiles:created_by(*)
-      `)
-      .eq('id', id)
-      .single();
+  const { data, error } = await supabase
+    .from('content_items')
+    .select(`*, profiles:created_by(*)`)
+    .eq('id', id)
+    .single();
 
-    if (contentError) {
-      console.error('[useContentItem] Supabase error fetching content:', contentError);
-      throw contentError;
-    }
+  if (error) throw error;
+  if (!data) throw new Error('Content item not found');
 
-    if (!contentData) {
-      console.error('[useContentItem] Content item not found for ID:', id);
-      throw new Error('Content item not found');
-    }
-    
-    // Cast to proper type to avoid TypeScript errors
-    const data = contentData as ContentItem;
-    
-    console.log('[useContentItem] Content item fetched successfully:', data);
-    console.log('[useContentItem] Content type:', data.content_type);
-    console.log('[useContentItem] File URL:', data.file_url);
-    
-    // Check if it's a field solution and in which bucket files are stored
-    if (data.content_type === 'field_solution') {
-      console.log('[useContentItem] This is a field solution');
-    }
+  const item = data as ContentItem;
+  await (supabase.from('content_items') as any)
+    .update({ view_count: (item.view_count || 0) + 1 })
+    .eq('id', id);
 
-    // Increment view count
-    const viewCount = data.view_count || 0;
-    await (supabase
-      .from('content_items') as any)
-      .update({ view_count: viewCount + 1 })
-      .eq('id', id);
-      
-    return data;
-  } catch (error) {
-    console.error('[useContentItem] Unexpected error in fetcher:', error);
-    throw error;
-  }
+  return item;
 };
 
 export function useContentItem(id: string) {
   const { data, error, isLoading, mutate } = useSWR(
-    id ? `content-item-${id}` : null,
+    DEV_MODE || !id ? null : `content-item-${id}`,
     () => fetcher(id),
-    {
-      revalidateOnFocus: false,
-      revalidateIfStale: false,
-      dedupingInterval: 60000, // 1 minute
-    }
+    { revalidateOnFocus: false, revalidateIfStale: false, dedupingInterval: 60000 }
   );
+
+  if (DEV_MODE) {
+    const item = MOCK_CONTENT_ITEMS.find(i => i.id === id) || MOCK_CONTENT_ITEMS[0];
+    return {
+      contentItem: item as ContentItem,
+      isLoading: false,
+      isError: null,
+      mutate: async () => {},
+    };
+  }
 
   return {
     contentItem: data,
     isLoading,
     isError: error,
-    mutate
+    mutate,
   };
 }
